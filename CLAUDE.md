@@ -195,6 +195,41 @@ lines plus the lines of the literature file. Two gaps were closed, a third is le
   Console (sitemap submission is not recorded anywhere here). Not done, owner's call: licence, citation file, own domain,
   visitor counter, an llms.txt (pointless below a sub-path).
 
+## Status (2026-11-29): contact link and a full review
+
+- Contact (owner's request): `CONTACT` in `build_site.py`; "Report a problem" in the header of every page and the address in every
+  footer, as a mailto link whose subject and body name the page (`mail()`, `contact_line()`, `nav(page, url, home)`). README has it too.
+- Privacy fix: the ionisation-limit `url` in `Cd.json`, `Hg.json`, `Sr.json`, `Zn.json` was a local file path (home folder name
+  visible in 11 published data.json files); now the NIST levels form. Earlier commits still contain it (history not rewritten).
+  A source URL must start with http: nothing checks this yet.
+- Review of 2026-11-29 (three read-only reviewers; scripts in that day's scratchpad). Confirmed data errors, NOT yet fixed
+  (waiting for the owner's go-ahead):
+  1. Alkali NIST rates keyed by (E_lower, E_upper) rounded to 0.1 cm^-1 without J (`compute.py` ~229/302): Li-6/7 30 lines, Na 10,
+     K 5 each show the rate of the other J component, tagged NIST (Li 2P3/2-3D5/2 610.53 nm shows 2.78 e a0, NIST gives 6.81).
+     `validation.txt` flags them ("ARC differs") but `publish.sh` filters that warning out. This contradicts "Known limitations" below.
+  2. Automatic pages: lines added after `auto_select` (literature lines, inferred ground -> long-lived lines) are never looked up in
+     NIST: 73 lines on 20 elements show no rate or a Kurucz value where NIST has a rate; 39 lines marked "not a NIST line" are in NIST.
+  3. Isotope-specific lifetimes and rates applied to every isotope (`Literature.lifetime_ns`, A_s ignore `isotope`): Sr-84/86/88
+     3P0 tau = 118 s (87Sr), Hg-202 3P0 1.445 s (199Hg theory, tagged measured), Yb-174 3P0 21 s, Mg-24 3P0 2250 s (25Mg theory).
+  4. Hydrogen: NIST n-summed rows (no J) attached to fine-structure levels; 1s-3d3/2 shows A = 5.575e7 "NIST AAA" as E2 (true ~594).
+  5. `compute.py:30` maps "compilation" to exp: N 13, O 11 calculated A_s and 9 lifetimes 1/sum(A) of N, O, F tagged measured.
+  6. Old measured rates (> 20 years) still win over NIST in code (7 lines differ, e.g. Ar 542.29 nm); bounds misread (Yb 431 nm
+     upper level "66 s with a lower bound of 20 s" read as > 66 s); bounds lost in CSV; g factors: NIST preferred over measurement.
+  7. Selection rules unchecked: He 59.14 nm J 0-0 drawn as E1; Ag 234.98 nm 1/2-1/2 typed E2; 11-12 lines typed "clock" that are
+     E2/M2; type spelled "M1+E2" / "E2+M1" / "E2 / M1" (two filter buttons for one class).
+  Page text: notes printed raw and cut at 1500 characters mid-word (114 pages); citations cut at 89 characters, also in the Sources
+  list (1523 of 2368 entries, duplicates look identical); descriptions promise hyperfine constants on spin-0 isotopes (24 pages) and
+  lifetimes on 12 pages without any; duplicate level names (595 levels on 41 pages); README counts stale ("90 elements", "22 isotopes").
+  Viewer: on phones the filter buttons sit under the card; the wheel always zooms (page cannot be scrolled over the 82 vh stage),
+  pan unbounded; right / middle click pins; drag can stick (no e.button / e.buttons check, `dragging` left on pointercancel);
+  a failed SVG fetch leaves a blank stage; keyboard focus lost when the card is rewritten; no print styles.
+  Weight: landing loads 39 full 1800 px PNGs (26.9 MB); the PNG placeholder is ~80 % of a page's bytes; 359 of 414 MiB of git pack
+  are PNG versions; PDF / SVG embed timestamps, so a re-plot rewrites them (restore with git checkout when only dc:date changed).
+  Robustness: `publish.sh` pipes defeat `set -e` (a failing compute.py still commits and pushes); `compute.py` ~955 swallows errors
+  on automatic pages; a fresh clone without data/semi silently loses all Kurucz rates.
+  Checked correct: A <-> |d| for 6929 lines within 0.2 %; Rb, Sr, Ca, Cs, Yb benchmark lines; Ba 1085 nm E2 3.125; 6776 internal
+  links; 840 "lines in brief" sentences; sitemap; rebuilding all 123 pages in memory reproduces the stored atom.json.
+
 ## Known limitations
 
 - NIST lists some unresolved fine-structure doublets at one energy (B, O, Zn, Al, Be): levels are identified by their index in

@@ -14,6 +14,7 @@ import re
 import shutil
 import struct
 import subprocess
+import urllib.parse
 
 import atomlib as al
 from elements import ELEMENTS
@@ -21,6 +22,7 @@ from species import SPECIES
 
 BASE = "https://muuuun.github.io/atom-energy-levels"
 REPO = "https://github.com/Muuuun/atom-energy-levels"
+CONTACT = "mu.q.phys@gmail.com"  # the owner's address for questions and error reports (owner's request 2026-11-29), shown on every page
 DOCS = os.path.join(al.HERE, "docs")
 SITE = "Atomic energy level diagrams"
 TIER = {"exp": "measured", "nist": "NIST", "theory": "theory", "semi": "semi-empirical", "hfr": "HFR fit (this site)", "model": "model calc."}
@@ -162,8 +164,22 @@ def table(header, rows, left=(0,), wrap=()):
     return f'<div class="scroll"><table class="data"><thead><tr>{th}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
 
 
-def nav():
-    return f'<header class="top"><a class="brand" href="../">{SITE}</a><nav><a href="../">Periodic table</a></nav></header>'
+def mail(label, page="", url=""):
+    """mailto link for questions and error reports; subject and body name the page, so a report arrives with its context."""
+    q = {"subject": f"{SITE}: {page}" if page else SITE}
+    if url:
+        q["body"] = f"Page: {url}\n\n"
+    return f'<a href="{html.escape("mailto:" + CONTACT + "?" + urllib.parse.urlencode(q, quote_via=urllib.parse.quote))}">{label}</a>'
+
+
+def contact_line(page="", url=""):
+    return f' Questions, errors or missing lines: {mail(CONTACT, page, url)}.'
+
+
+def nav(page="", url="", home="../"):
+    return (f'<header class="top"><a class="brand" href="{home}">{SITE}</a><nav>'
+            + (f'<a href="{home}">Periodic table</a>' if home != "./" else "")
+            + f'{mail("Report a problem", page, url)}</nav></header>')
 
 
 def isotope_switch(pages, slug):
@@ -301,7 +317,7 @@ def atom_page(key, pages):
             {"@type": "ListItem", "position": 2, "name": name, "item": url}]})}</script>
 </head>
 <body>
-{nav()}
+{nav(name, url)}
 <main>
 <div class="wrap">
 <h1>{name} energy level diagram</h1>
@@ -397,7 +413,7 @@ def atom_page(key, pages):
     parts.append(f'<h2>Atoms with measured data</h2><ul class="grid">{others}</ul>'
                  '<p><a href="../">All elements: periodic table</a></p>')
     parts.append(f'<footer>Data: {"the cited literature" if lit_levels else "NIST Atomic Spectra Database and the cited measurements"}. Data of this page last changed {changed_on(f"data/{key}/atom.json")}. '
-                 f'<a href="{REPO}">Code and data on GitHub</a>.</footer></div></main>\n<script src="../assets/viewer.js"></script>\n</body></html>\n')
+                 f'<a href="{REPO}">Code and data on GitHub</a>.{contact_line(name, url)}</footer></div></main>\n<script src="../assets/viewer.js"></script>\n</body></html>\n')
     with open(os.path.join(DOCS, slug, "index.html"), "w") as f:
         f.write("".join(parts))
 
@@ -452,7 +468,7 @@ def fact_pages(pages):
 <meta property="og:url" content="{url}">
 </head>
 <body>
-{nav()}
+{nav(name, url)}
 <main>
 <div class="wrap">
 <h1>{name} ({sym}, Z = {e['Z']}): atomic energy levels</h1>
@@ -476,7 +492,7 @@ no observed transition to show. This page lists what is known instead, and marks
         parts.append('<h2>Sources</h2><ul class="sources">' + "".join(f"<li>{link(x)}</li>" for x in srcs.values()) + "</ul>")
         parts.append('<p><a href="../">All elements: periodic table</a></p>'
                      f'<footer>Data: the cited literature. Last changed {changed_on("data/literature/heaviest_elements.json")}. '
-                     f'<a href="{REPO}">Code and data on GitHub</a>.</footer></div></main>\n</body></html>\n')
+                     f'<a href="{REPO}">Code and data on GitHub</a>.{contact_line(name, url)}</footer></div></main>\n</body></html>\n')
         os.makedirs(os.path.join(DOCS, slug), exist_ok=True)
         with open(os.path.join(DOCS, slug, "index.html"), "w") as f:
             f.write("".join(parts))
@@ -542,7 +558,7 @@ def landing(pages, facts=()):
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>
 <body>
-<header class="top"><a class="brand" href="./">{SITE}</a></header>
+{nav('Periodic table', BASE + '/', home='./')}
 <main>
 <div class="wrap">
 <h1>Energy level diagrams of the elements</h1>
@@ -576,7 +592,7 @@ strongest classified NIST lines. On all of them, a level that no electric-dipole
 its forbidden line (M1, E2, M2 or <i>J</i> = 0 – 0) even where NIST lists none: that line is drawn from the two level energies,
 is marked as such, and carries a rate only where NIST or the literature gives one. Lines that need a change of <i>J</i> by three or
 more are not drawn.</p>
-<footer>Data: NIST Atomic Spectra Database and the measurements cited on each page. Data last changed {max(changed_on(f"data/{p['key']}/atom.json") for p in pages)}.</footer>
+<footer>Data: NIST Atomic Spectra Database and the measurements cited on each page. Data last changed {max(changed_on(f"data/{p['key']}/atom.json") for p in pages)}.{contact_line('Periodic table', BASE + '/')}</footer>
 </div>
 </main>
 <script>

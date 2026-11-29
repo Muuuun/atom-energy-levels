@@ -48,3 +48,7 @@ Current counts are in [`data/provenance.md`](data/provenance.md); per-species cr
 Known caveats: NIST level energies refer to the natural isotope mixture, so wavelengths of minority isotopes are off by the
 isotope shift (listed where measured); conflicts between sources are recorded in the `notes` / `conflicts` fields of the
 literature files; some old lifetime measurements (Cs n ≥ 8) are probably less accurate than modern theory but are kept as primary.
+
+## Contact
+
+Questions, errors or missing lines: mu.q.phys@gmail.com (also linked as "Report a problem" at the top of every page).
