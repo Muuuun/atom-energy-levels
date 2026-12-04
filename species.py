@@ -66,6 +66,8 @@ SPECIES = {
                   core=["4f14."], E_cut=45000.0, columns="LS", keep_unrated=True),
     "yb174": dict(kind="nist", symbol="Yb", element="Ytterbium", Z=70, A=174, I="0", slug="ytterbium-174",
                   core=["4f14."], E_cut=45000.0, columns="LS", keep_unrated=True),
+    "yb176": dict(kind="nist", symbol="Yb", element="Ytterbium", Z=70, A=176, I="0", slug="ytterbium-176",
+                  core=["4f14."], E_cut=45000.0, columns="LS", keep_unrated=True),  # owner's request 2026-12-04
     "sr84": dict(kind="nist", symbol="Sr", element="Strontium", Z=38, A=84, I="0", slug="strontium-84",
                  core=["4p6."], E_cut=40500.0, columns="LS", keep_unrated=True),
     "sr86": dict(kind="nist", symbol="Sr", element="Strontium", Z=38, A=86, I="0", slug="strontium-86",

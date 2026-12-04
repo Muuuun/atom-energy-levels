@@ -37,6 +37,7 @@ ISOTOPE_SHIFT_MAX_CM = 2.0
 class Literature:
     def __init__(self, symbol, isotope):
         self.raw = al.load_literature(symbol)
+        self.sym = symbol
         self.iso = str(isotope)
 
     def source_urls(self):
@@ -98,7 +99,29 @@ class Literature:
                 return abs(v[0]), v[1], v[2], v[3]
         return None
 
-    def lifetime_ns(self, e, j=None):
+    def spin(self, iso):
+        """Nuclear spin of an isotope (string) from the file's isotope table or the species list; "bosonic" counts as 0; None if unknown."""
+        iso = str(iso)
+        if iso == "bosonic":
+            return "0"
+        x = (self.raw.get("isotopes") or {}).get(iso)
+        if isinstance(x, dict) and x.get("I") is not None:
+            return str(x["I"])
+        return next((str(c["I"]) for c in SPECIES.values() if c["symbol"] == self.sym and str(c.get("A")) == iso and c.get("I") is not None), None)
+
+    def applies(self, entry, long_lived):
+        """False for a lifetime or rate the file tags with another isotope when it does not carry over: the level has no
+        electric-dipole decay (it decays by a forbidden line or, with a nuclear spin, by hyperfine quenching, which depends
+        on the isotope), unless both isotopes have no nuclear spin. Untagged values and short-lived levels: always used.
+        Sr 3P0 118 s is 87Sr only, Yb 3P0 21 s 171Yb only, Hg 3P0 199Hg only (review of 2026-11-29)."""
+        iso = entry.get("isotope") if isinstance(entry, dict) else None
+        if iso is None or not long_lived or not self.iso.isdigit() or str(iso) == self.iso:
+            return True
+        return self.spin(iso) == "0" and self.spin(self.iso) == "0"
+
+    def lifetime_ns(self, e, j=None, long_lived=False):
+        if not self.applies(self.level(e, j).get("lifetime"), long_lived):
+            return None
         v = self.val(self.level(e, j).get("lifetime"))
         if not v:
             return None
@@ -542,6 +565,14 @@ def build_nist(key, cfg):
         return nist[min(same_j or near, key=lambda i: abs(E[i] - e))] if near else None
 
     jof = lambda x: float(Fraction(str(x))) if re.fullmatch(r"\d+(/2)?", str(x)) else None
+    par_of = [al.parity_of(l["conf"], l["term"]) for l in nist]
+
+    def long_lived(n):
+        """No electric-dipole decay leaves the level: parity and J against every lower NIST level (a lower level without J
+        counts as a possible decay)."""
+        return n["J"] is not None and not any(
+            m["J"] is None or cycling.e1_allowed(dict(m, parity=par_of[m["i"]]), dict(n, parity=par_of[n["i"]]))
+            for m in nist[:n["i"]] if par_of[m["i"]] != par_of[n["i"]] and m["E"] < n["E"])
 
     # ---- which lines are drawn
     chosen = {}
@@ -574,7 +605,7 @@ def build_nist(key, cfg):
     # that J and parity allow (M1, E2, M2, or J = 0 - 0); |ΔJ| >= 3 is not drawn. No rate unless NIST or the literature has one.
     scheme_of = sorted({i for pair in chosen for i in pair})  # the column scheme of an automatic page is decided without the levels added below
     if chosen:
-        par = [al.parity_of(l["conf"], l["term"]) for l in nist]
+        par = par_of
         top = min(cfg["E_cut"], max(nist[i]["E"] for pair in chosen for i in pair))
         g = nist[0]
         for n in nist[1:]:
@@ -583,8 +614,7 @@ def build_nist(key, cfg):
             lam = 1e7 / (n["E"] - g["E"]) if n["E"] > g["E"] else 0
             if n["J"] is None or g["J"] is None or not (1 if cfg.get("auto") else 200) <= lam < LAMBDA_MAX_NM or (0, n["i"]) in chosen:
                 continue
-            if any(m["J"] is None or cycling.e1_allowed(dict(m, parity=par[m["i"]]), dict(n, parity=par[n["i"]])) for m in nist[:n["i"]]
-                   if par[m["i"]] != par[n["i"]] and m["E"] < n["E"]):
+            if not long_lived(n):
                 continue  # an electric-dipole decay exists (or cannot be excluded: a lower level without J)
             dj, js = abs(n["J"] - g["J"]), n["J"] + g["J"]
             if par[n["i"]] == par[0]:
@@ -640,7 +670,7 @@ def build_nist(key, cfg):
             L.update(E=em[0], unc=em[1], E_nist=lv["E"], E_tier="exp", E_src=em[2])
         elif lv.get("lit"):
             L.update(E_tier=lv["lit"][0], E_src=lv["lit"][1])
-        tau = lit.lifetime_ns(lv["E"], lv["J"])
+        tau = lit.lifetime_ns(lv["E"], lv["J"], long_lived(lv))
         if lv["E"] == 0:
             L.update(tau_ns=None, tau_tier="stable")
         elif tau:
@@ -728,7 +758,7 @@ def build_nist(key, cfg):
             spin_flip = all(mult) and mult[0].group(2) != mult[1].group(2)
             t["type"] = "E1 (intercombination)" if spin_flip or lt.get("type") == "intercombination" else "E1"
         cands = []
-        v = Literature.val(lt.get("A_s")) if lt else None
+        v = Literature.val(lt.get("A_s")) if lt and lit.applies(lt.get("A_s"), long_lived(nist[eup])) else None
         if v:
             cands.append((0 if v[2] == "exp" else 2, v[0], v[2], v[3], v[1]))
         if ln.get("A"):
@@ -774,7 +804,8 @@ def build_nist(key, cfg):
         lo, up = find(lt.get("lower_cm", -1e9), j=jof(lt.get("lower_J"))), find(lt.get("upper_cm", -1e9), j=jof(lt.get("upper_J")))
         if not lo or not up or up["E"] <= lo["E"] or (lo["i"], up["i"]) in chosen:
             continue
-        br, A, d = Literature.val(lt.get("branching")), Literature.val(lt.get("A_s")), Literature.rme(lt)
+        br, A, d = (Literature.val(lt.get("branching")),
+                    Literature.val(lt.get("A_s")) if lit.applies(lt.get("A_s"), long_lived(up)) else None, Literature.rme(lt))
         if not A and d and al.parity_of(lo["conf"], lo["term"]) != al.parity_of(up["conf"], up["term"]):
             A = (al.rate_from_rme(d[0], up["E"] - lo["E"], up["J"]), None, d[2])
         old = extra.get((lo["i"], up["i"]))

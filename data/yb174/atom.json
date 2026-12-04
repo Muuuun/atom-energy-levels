@@ -98,10 +98,8 @@
    "g": null,
    "name": "6s6p\\ ^3P^{o}_{0}",
    "plain": "6s6p 3P°0",
-   "tau_ns": 21000000000.0,
-   "tau_unc": 1800000000.0,
-   "tau_tier": "exp",
-   "tau_src": "weighted mean of Siegel et al., Phys. Rev. Lett. 132, 133201 (2024) and Xu et al., Phys. Rev. Lett. 113, 033003 (2014); as tabulated in Kroeze, Kristensen, Pucher, '171Yb Reference Data', arXiv:2509.04416v1 (2025)",
+   "tau_ns": null,
+   "tau_tier": "none",
    "col": 4
   },
   {
@@ -143,10 +141,8 @@
    "g": 1.5,
    "name": "6s6p\\ ^3P^{o}_{2}",
    "plain": "6s6p 3P°2",
-   "tau_ns": 8900000000.0,
-   "tau_unc": null,
-   "tau_tier": "theory",
-   "tau_src": "Mishra and Balasubramanian, J. Quant. Spectrosc. Radiat. Transf. 69, 769 (2001); as tabulated in Kroeze, Kristensen, Pucher, '171Yb Reference Data', arXiv:2509.04416v1 (2025)",
+   "tau_ns": null,
+   "tau_tier": "none",
    "col": 4
   },
   {
@@ -1098,13 +1094,7 @@
    "lam": 507.3467,
    "air": 507.2053,
    "use": "507 nm M2 transition: shelving into 3P2 (single-photon 325 nm Rydberg route), second clock transition",
-   "type": "clock",
-   "gamma_MHz": 1.788e-08,
-   "A": 0.112,
-   "A_tier": "theory",
-   "A_src": "1/tau with the THEORETICAL tau ~ 8.9 s of Mishra and Balasubramanian (2001); as tabulated in Kroeze, Kristensen, Pucher, '171Yb Reference Data', arXiv:2509.04416v1 (2025)",
-   "br": 0.9968,
-   "br_tier": "theory"
+   "type": "clock"
   },
   {
    "kind": "E1",
@@ -1229,14 +1219,7 @@
      "src": "Ono et al., Phys. Rev. X 12, 021033 (2022); 171: also Lemke 2009; 173: Clivati et al., Opt. Express 24, 11865 (2016); as tabulated in Kroeze, Kristensen, Pucher, '171Yb Reference Data', arXiv:2509.04416v1 (2025)",
      "url": "https://arxiv.org/html/2509.04416v1"
     }
-   },
-   "gamma_MHz": 7.579e-09,
-   "A": 0.048,
-   "A_tier": "exp",
-   "A_src": "1/tau with tau = 21.0(18) s (Siegel 2024; Xu 2014); as tabulated in Kroeze, Kristensen, Pucher, '171Yb Reference Data', arXiv:2509.04416v1 (2025)",
-   "A_unc": 0.004,
-   "br": 1.0,
-   "br_tier": "exp"
+   }
   },
   {
    "kind": "E1",
@@ -2473,9 +2456,9 @@
      "507.2053",
      "590.9026",
      "–",
-     "1.120e-01",
-     "1.788e-08",
-     "99.7",
+     "–",
+     "–",
+     "–",
      "507 nm M2 transition: shelving into 3P2"
     ],
     [
@@ -2495,9 +2478,9 @@
      "578.2609",
      "518.2944",
      "–",
-     "4.800e-02",
-     "7.579e-09",
-     "100",
+     "–",
+     "–",
+     "–",
      "578 nm optical clock transition"
     ],
     [
@@ -2794,8 +2777,8 @@
  ],
  "validation": [
   "levels: 18   lines < 2000 nm: 26   with matrix element: 18",
-  "transition-rate provenance: exp: 12, theory: 8, wavelength only: 6",
-  "levels with a measured lifetime: 12"
+  "transition-rate provenance: exp: 11, theory: 7, wavelength only: 8",
+  "levels with a measured lifetime: 10"
  ],
  "sources": {
   "Abundance: Wang et al., J. Anal. At. Spectrom. 30, 1377 (2015); mass: AME2020, Wang et al., Chin. Phys. C 45, 030003 (2021); as tabulated in Kroeze, Kristensen, Pucher, '171Yb Reference Data', arXiv:2509.04416v1 (2025), Table 3": "https://arxiv.org/html/2509.04416v1",

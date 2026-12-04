@@ -40,7 +40,7 @@ The owner reads Chinese; reply in Chinese and spell out abbreviations.
     python3 stats.py                      # -> data/provenance.md
     ./publish.sh "commit message" key1 key2 ...    # compute + plot + build + stats + commit + push
 
-- `species.py`: 39 isotope pages, 27 curated (`kind="alkali"` uses ARC so every E1-allowed pair gets a matrix element;
+- `species.py`: 40 isotope pages, 28 curated (`kind="alkali"` uses ARC so every E1-allowed pair gets a matrix element;
   `kind="nist"` is NIST + literature). Every other element gets an automatic entry (`auto=True`, key = lowercase symbol,
   slug = element name): strongest classified NIST lines 1 nm – 2 µm, plus annotated literature lines.
 - `_iso()` in `species.py` (added 2026-10-06: Er 166/167/168, Cr 52/53, Tm 169, Hg 199/201/202, Cd 111/113/114): isotope page
@@ -209,8 +209,11 @@ lines plus the lines of the literature file. Two gaps were closed, a third is le
      `validation.txt` flags them ("ARC differs") but `publish.sh` filters that warning out. This contradicts "Known limitations" below.
   2. Automatic pages: lines added after `auto_select` (literature lines, inferred ground -> long-lived lines) are never looked up in
      NIST: 73 lines on 20 elements show no rate or a Kurucz value where NIST has a rate; 39 lines marked "not a NIST line" are in NIST.
-  3. Isotope-specific lifetimes and rates applied to every isotope (`Literature.lifetime_ns`, A_s ignore `isotope`): Sr-84/86/88
-     3P0 tau = 118 s (87Sr), Hg-202 3P0 1.445 s (199Hg theory, tagged measured), Yb-174 3P0 21 s, Mg-24 3P0 2250 s (25Mg theory).
+  3. FIXED 2026-12-04 (`Literature.applies()`, `long_lived()` in `build_nist`): a lifetime or rate the literature file tags with
+     another isotope is not used for a level that no electric-dipole decay can leave, unless both isotopes have nuclear spin 0
+     (hyperfine quenching depends on the isotope). Removed: Sr-84/86/88 3P0 118 s (87Sr); Hg-201/202 3P0 (199Hg); Yb-173/174 3P0
+     21 s and 3P2 8.9 s (171Yb); Mg-24 3P0 (25Mg theory); Mg-25 3P2 (24Mg); Cd-111/113 3P2 ("bosonic"); Ra 3P0 (223Ra). Nothing
+     else changed (all pages recomputed and compared).
   4. Hydrogen: NIST n-summed rows (no J) attached to fine-structure levels; 1s-3d3/2 shows A = 5.575e7 "NIST AAA" as E2 (true ~594).
   5. `compute.py:30` maps "compilation" to exp: N 13, O 11 calculated A_s and 9 lifetimes 1/sum(A) of N, O, F tagged measured.
   6. Old measured rates (> 20 years) still win over NIST in code (7 lines differ, e.g. Ar 542.29 nm); bounds misread (Yb 431 nm
@@ -229,6 +232,12 @@ lines plus the lines of the literature file. Two gaps were closed, a third is le
   on automatic pages; a fresh clone without data/semi silently loses all Kurucz rates.
   Checked correct: A <-> |d| for 6929 lines within 0.2 %; Rb, Sr, Ca, Cs, Yb benchmark lines; Ba 1085 nm E2 3.125; 6776 internal
   links; 840 "lines in brief" sentences; sitemap; rebuilding all 123 pages in memory reproduces the stored atom.json.
+
+## Status (2026-12-04): ytterbium-176
+
+- `yb176` in `species.py` (owner's request: 176Yb is the target isotope for lutetium-177 production). Same treatment as
+  ytterbium-174: NIST level energies (no absolute frequency of 176Yb in the file), the measured 176-174 isotope shifts in the table.
+  40 isotope pages now.
 
 ## Known limitations
 
