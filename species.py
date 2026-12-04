@@ -1,6 +1,7 @@
 """Species definitions for the level diagrams.
 
-Curated species (an isotope, with measured data in data/literature) are listed by hand. Every other element of the
+Curated species (an isotope, with measured data in data/literature) are listed by hand. Isotope pages made with _target() sit beside
+the element page of an automatically drawn element instead of replacing it. Every other element of the
 periodic table gets an automatic NIST-only entry (auto=True): no isotope, lines chosen by strength.
 An element drawn automatically can still have isotope pages (_iso): same lines, but the hyperfine constants and
 measured frequencies of that isotope; they replace the element page.
@@ -56,6 +57,12 @@ def _iso(symbol, element, Z, A, I):
                 core=[], E_cut=1e9, columns="auto", keep_unrated=False)
 
 
+def _target(symbol, element, Z, A, I):
+    """Isotope page next to the element page, which stays (the element page keeps the hyperfine data of its odd isotopes):
+    an enriched isotope that is the target of a medical radionuclide (medical.py, owner's request 2026-12-04)."""
+    return dict(_iso(symbol, element, Z, A, I), beside_element=True)
+
+
 SPECIES = {
     "rb87": dict(_RB, A=87, slug="rubidium-87", arc="Rubidium87"),
     "rb85": dict(_RB, A=85, slug="rubidium-85", arc="Rubidium85"),
@@ -68,6 +75,8 @@ SPECIES = {
                   core=["4f14."], E_cut=45000.0, columns="LS", keep_unrated=True),
     "yb176": dict(kind="nist", symbol="Yb", element="Ytterbium", Z=70, A=176, I="0", slug="ytterbium-176",
                   core=["4f14."], E_cut=45000.0, columns="LS", keep_unrated=True),  # owner's request 2026-12-04
+    "yb168": dict(kind="nist", symbol="Yb", element="Ytterbium", Z=70, A=168, I="0", slug="ytterbium-168",
+                  core=["4f14."], E_cut=45000.0, columns="LS", keep_unrated=True),  # target of ytterbium-169 (medical.py)
     "sr84": dict(kind="nist", symbol="Sr", element="Strontium", Z=38, A=84, I="0", slug="strontium-84",
                  core=["4p6."], E_cut=40500.0, columns="LS", keep_unrated=True),
     "sr86": dict(kind="nist", symbol="Sr", element="Strontium", Z=38, A=86, I="0", slug="strontium-86",
@@ -92,7 +101,15 @@ SPECIES = {
     "cr52": _iso("Cr", "Chromium", 24, 52, "0"), "cr53": _iso("Cr", "Chromium", 24, 53, "3/2"),
     "tm169": _iso("Tm", "Thulium", 69, 169, "1/2"),
     "hg199": _iso("Hg", "Mercury", 80, 199, "1/2"), "hg201": _iso("Hg", "Mercury", 80, 201, "3/2"), "hg202": _iso("Hg", "Mercury", 80, 202, "0"),
-    "cd111": _iso("Cd", "Cadmium", 48, 111, "1/2"), "cd113": _iso("Cd", "Cadmium", 48, 113, "1/2"), "cd114": _iso("Cd", "Cadmium", 48, 114, "0"),
+    "cd111": _iso("Cd", "Cadmium", 48, 111, "1/2"), "cd112": _iso("Cd", "Cadmium", 48, 112, "0"), "cd113": _iso("Cd", "Cadmium", 48, 113, "1/2"),
+    "cd114": _iso("Cd", "Cadmium", 48, 114, "0"),
+    # targets of medical radionuclides (medical.py): isotope pages beside the element page
+    "lu176": _target("Lu", "Lutetium", 71, 176, "7"), "sm152": _target("Sm", "Samarium", 62, 152, "0"),
+    "re185": _target("Re", "Rhenium", 75, 185, "5/2"), "re187": _target("Re", "Rhenium", 75, 187, "5/2"),
+    "w186": _target("W", "Tungsten", 74, 186, "0"), "xe124": _target("Xe", "Xenon", 54, 124, "0"),
+    "o18": _target("O", "Oxygen", 8, 18, "0"), "ni64": _target("Ni", "Nickel", 28, 64, "0"), "zn68": _target("Zn", "Zinc", 30, 68, "0"),
+    "te124": _target("Te", "Tellurium", 52, 124, "0"), "tl203": _target("Tl", "Thallium", 81, 203, "1/2"),
+    "mo100": _target("Mo", "Molybdenum", 42, 100, "0"),
     "li6": dict(_alkali("Li", "Lithium", 3, "1s2.", 41300.0), A=6, slug="lithium-6", arc="Lithium6"),
     "li7": dict(_alkali("Li", "Lithium", 3, "1s2.", 41300.0), A=7, slug="lithium-7", arc="Lithium7"),
     "na23": dict(_alkali("Na", "Sodium", 11, "2p6.", 39300.0), A=23, slug="sodium-23", arc="Sodium"),
@@ -113,7 +130,7 @@ SPECIES = {
 
 from elements import ELEMENTS, N_NIST  # noqa: E402
 
-CURATED = {cfg["symbol"] for cfg in SPECIES.values()}
+CURATED = {cfg["symbol"] for cfg in SPECIES.values() if not cfg.get("beside_element")}  # these elements get no automatic element page
 LIT_ONLY = {"Fm", "No"}  # beyond the NIST tables, but with levels measured by laser spectroscopy (literature file)
 for _e in ELEMENTS:
     if (_e["Z"] <= N_NIST or _e["symbol"] in LIT_ONLY) and _e["symbol"] not in CURATED:

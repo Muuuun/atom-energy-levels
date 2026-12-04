@@ -18,6 +18,12 @@ gives one.
 
 ![Rubidium-87](docs/rubidium-87/rubidium-87-energy-level-diagram.png)
 
+Isotopes used to make medical radionuclides (enriched targets named in the IAEA production manuals, listed in `medical.py`):
+lutetium-177 from ytterbium-176 and lutetium-176, samarium-153 from samarium-152, rhenium-186 / -188 from rhenium-185 / -187 and
+tungsten-186, ytterbium-169 from ytterbium-168, holmium-166 from dysprosium-164, iodine-125 / -123 from xenon-124, fluorine-18 from
+oxygen-18, copper-64 from nickel-64, gallium-67 from zinc-68, technetium-99m from molybdenum-100, indium-111 from cadmium-112,
+iodine-124 / -123 from tellurium-124 and thallium-201 from thallium-203. Each has its own page with the IAEA source of the route.
+
 ## Pipeline
 
     python3 fetch_all.py       # download / cache the NIST ASD tables of every neutral atom

@@ -40,7 +40,7 @@ The owner reads Chinese; reply in Chinese and spell out abbreviations.
     python3 stats.py                      # -> data/provenance.md
     ./publish.sh "commit message" key1 key2 ...    # compute + plot + build + stats + commit + push
 
-- `species.py`: 40 isotope pages, 28 curated (`kind="alkali"` uses ARC so every E1-allowed pair gets a matrix element;
+- `species.py`: 54 isotope pages (12 of them `_target` pages beside an element page), 29 curated (`kind="alkali"` uses ARC so every E1-allowed pair gets a matrix element;
   `kind="nist"` is NIST + literature). Every other element gets an automatic entry (`auto=True`, key = lowercase symbol,
   slug = element name): strongest classified NIST lines 1 nm – 2 µm, plus annotated literature lines.
 - `_iso()` in `species.py` (added 2026-10-06: Er 166/167/168, Cr 52/53, Tm 169, Hg 199/201/202, Cd 111/113/114): isotope page
@@ -238,6 +238,15 @@ lines plus the lines of the literature file. Two gaps were closed, a third is le
 - `yb176` in `species.py` (owner's request: 176Yb is the target isotope for lutetium-177 production). Same treatment as
   ytterbium-174: NIST level energies (no absolute frequency of 176Yb in the file), the measured 176-174 isotope shifts in the table.
   40 isotope pages now.
+- Then (owner: "所有这种有不少同位素成熟产品的能谱你都画一遍"): `medical.py` lists enriched isotopes that are the target of a medical
+  radionuclide in clinical use, by one rule written at the top of that file (IAEA TECDOC-1340, TRS-468, TRS-473, RRR-2 name the
+  ENRICHED isotope as target of an established route; element with more than one natural isotope). 14 new pages: Yb-168, Cd-112
+  (in their existing isotope families) and, made with `_target()` in `species.py`, Lu-176, Sm-152, Re-185, Re-187, W-186, Xe-124,
+  O-18, Ni-64, Zn-68, Te-124, Tl-203, Mo-100. A `_target` page sits BESIDE the element page (flag `beside_element`; the element
+  keeps its automatic page with the hyperfine data of its odd isotopes, no forwarding page); the isotope switch then shows the
+  element page as "natural mixture". Every page in `MEDICAL` (also Yb-176, Dy-164) has a "Use in nuclear medicine" paragraph
+  under the lead with the IAEA source; the landing page lists them (therapy / diagnosis), without image cards. Left out by the
+  rule and why: see the docstring of `medical.py`. 54 isotope pages.
 
 ## Known limitations
 

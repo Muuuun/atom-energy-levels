@@ -12,6 +12,7 @@ where the literature file has one; column *ν meas.*).
 | Ytterbium-173 | 26 | 0 | 11 | 7 | 0 | 0 | 0 | 8 | 17 | 9 | 1 | 0 | 7 | 0 | 7 |
 | Ytterbium-174 | 26 | 0 | 11 | 7 | 0 | 0 | 0 | 8 | 17 | 9 | 1 | 0 | 7 | 0 | 0 |
 | Ytterbium-176 | 26 | 0 | 11 | 7 | 0 | 0 | 0 | 8 | 17 | 9 | 1 | 0 | 7 | 0 | 0 |
+| Ytterbium-168 | 26 | 0 | 11 | 7 | 0 | 0 | 0 | 8 | 17 | 9 | 1 | 0 | 7 | 0 | 0 |
 | Strontium-84 | 107 | 57 | 8 | 0 | 41 | 0 | 0 | 1 | 48 | 6 | 2 | 0 | 40 | 0 | 0 |
 | Strontium-86 | 107 | 57 | 8 | 0 | 41 | 0 | 0 | 1 | 48 | 6 | 2 | 0 | 40 | 0 | 0 |
 | Strontium-88 | 107 | 57 | 8 | 0 | 41 | 0 | 0 | 1 | 48 | 6 | 2 | 0 | 40 | 13 | 0 |
@@ -32,8 +33,21 @@ where the literature file has one; column *ν meas.*).
 | Mercury-201 | 48 | 43 | 2 | 0 | 0 | 1 | 0 | 2 | 26 | 9 | 0 | 0 | 17 | 1 | 3 |
 | Mercury-202 | 48 | 43 | 2 | 0 | 0 | 1 | 0 | 2 | 26 | 9 | 0 | 0 | 17 | 1 | 0 |
 | Cadmium-111 | 21 | 16 | 2 | 1 | 0 | 0 | 0 | 2 | 14 | 2 | 0 | 0 | 12 | 0 | 5 |
+| Cadmium-112 | 21 | 16 | 2 | 1 | 0 | 0 | 0 | 2 | 14 | 2 | 1 | 0 | 11 | 0 | 0 |
 | Cadmium-113 | 21 | 16 | 2 | 1 | 0 | 0 | 0 | 2 | 14 | 2 | 0 | 0 | 12 | 0 | 5 |
 | Cadmium-114 | 21 | 16 | 2 | 1 | 0 | 0 | 0 | 2 | 14 | 2 | 1 | 0 | 11 | 4 | 0 |
+| Lutetium-176 | 66 | 1 | 44 | 0 | 0 | 0 | 0 | 21 | 40 | 27 | 0 | 0 | 13 | 0 | 3 |
+| Samarium-152 | 97 | 0 | 90 | 0 | 0 | 0 | 0 | 7 | 73 | 56 | 0 | 0 | 17 | 92 | 0 |
+| Rhenium-185 | 104 | 0 | 47 | 43 | 0 | 0 | 0 | 14 | 70 | 18 | 0 | 0 | 52 | 0 | 0 |
+| Rhenium-187 | 104 | 0 | 47 | 43 | 0 | 0 | 0 | 14 | 70 | 18 | 0 | 0 | 52 | 0 | 0 |
+| Tungsten-186 | 97 | 65 | 25 | 0 | 0 | 0 | 0 | 7 | 75 | 20 | 0 | 0 | 55 | 0 | 0 |
+| Xenon-124 | 73 | 70 | 1 | 0 | 0 | 0 | 0 | 2 | 50 | 10 | 0 | 0 | 40 | 0 | 0 |
+| Oxygen-18 | 79 | 70 | 6 | 0 | 3 | 0 | 0 | 0 | 42 | 15 | 0 | 0 | 27 | 0 | 0 |
+| Nickel-64 | 74 | 18 | 52 | 0 | 0 | 0 | 0 | 4 | 58 | 40 | 0 | 0 | 18 | 0 | 0 |
+| Zinc-68 | 72 | 2 | 11 | 0 | 37 | 0 | 0 | 22 | 46 | 18 | 0 | 0 | 28 | 0 | 0 |
+| Tellurium-124 | 48 | 3 | 4 | 0 | 0 | 32 | 0 | 9 | 35 | 6 | 0 | 0 | 29 | 0 | 0 |
+| Thallium-203 | 18 | 1 | 15 | 2 | 0 | 0 | 0 | 0 | 11 | 6 | 1 | 0 | 4 | 0 | 5 |
+| Molybdenum-100 | 122 | 66 | 23 | 0 | 1 | 0 | 0 | 32 | 97 | 22 | 0 | 0 | 75 | 0 | 0 |
 | Lithium-6 | 85 | 83 | 2 | 0 | 0 | 0 | 0 | 0 | 31 | 6 | 16 | 9 | 0 | 2 | 7 |
 | Lithium-7 | 85 | 83 | 2 | 0 | 0 | 0 | 0 | 0 | 31 | 6 | 16 | 9 | 0 | 1 | 10 |
 | Sodium-23 | 106 | 102 | 2 | 0 | 0 | 0 | 0 | 2 | 35 | 6 | 21 | 8 | 0 | 2 | 19 |
@@ -46,10 +60,10 @@ where the literature file has one; column *ν meas.*).
 | Calcium-40 | 64 | 53 | 5 | 0 | 3 | 0 | 0 | 3 | 35 | 16 | 1 | 0 | 18 | 2 | 0 |
 | Calcium-43 | 64 | 53 | 5 | 0 | 3 | 0 | 0 | 3 | 35 | 16 | 1 | 0 | 18 | 0 | 5 |
 
-Totals over the 17 curated elements (one isotope each):
+Totals over the 28 curated elements (one isotope each):
 
-- transition rates / matrix elements: nist 745 (57%), exp 223 (17%), theory 155 (12%), semi 131 (10%), hfr 1 (0%), model 0 (0%), none 52 (4%)
-- lifetimes of excited levels: exp 319 (50%), theory 99 (15%), semi 0 (0%), hfr 0 (0%), model 25 (4%), none 201 (31%)
+- transition rates / matrix elements: nist 1041 (48%), exp 541 (25%), theory 200 (9%), semi 172 (8%), hfr 33 (2%), model 0 (0%), none 170 (8%)
+- lifetimes of excited levels: exp 557 (45%), theory 100 (8%), semi 0 (0%), hfr 0 (0%), model 25 (2%), none 559 (45%)
 
 NIST-only element pages (84 elements, no literature compiled yet): 5550 lines drawn, 2208 with a NIST transition rate, 1799 from the literature, 152 semi-empirical (Kurucz), 70 from this site's HFR fit, 1321 wavelength only; no lifetimes.
 

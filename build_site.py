@@ -18,6 +18,7 @@ import urllib.parse
 
 import atomlib as al
 from elements import ELEMENTS
+from medical import MEDICAL
 from species import SPECIES
 
 BASE = "https://muuuun.github.io/atom-energy-levels"
@@ -185,11 +186,13 @@ def nav(page="", url="", home="../"):
 def isotope_switch(pages, slug):
     """Segmented control under the title: the isotope pages of this element, with quantum statistics and nuclear spin."""
     here = next(p for p in pages if p["slug"] == slug)
-    sibs = [p for p in pages if p["symbol"] == here["symbol"] and p["A"]]
+    sibs = [p for p in pages if p["symbol"] == here["symbol"]]  # with the element page (natural mixture) where one stays beside its isotopes
     if len(sibs) < 2:
         return ""
+    cur = lambda p: " aria-current=" + chr(34) + "page" + chr(34) if p is here else ""
     items = "".join(
-        f'<a href="../{p["slug"]}/"{" aria-current=" + chr(34) + "page" + chr(34) if p is here else ""}>'
+        f'<a href="../{p["slug"]}/"{cur(p)}><b>{p["symbol"]}</b><small><span>natural</span><span>mixture</span></small></a>' if not p["A"] else
+        f'<a href="../{p["slug"]}/"{cur(p)}>'
         f'<b><sup>{p["A"]}</sup>{p["symbol"]}</b>'
         # a neutral atom has as many electrons as protons, so the neutron number decides its statistics
         f'<small><span>{"boson" if (p["A"] - p["Z"]) % 2 == 0 else "fermion"}</span><span><i>I</i> = {p["I"]}</span></small></a>' for p in sibs)
@@ -274,6 +277,9 @@ def atom_page(key, pages):
         lead = (f"Energy levels and transitions of neutral {iso} ({meta['symbol']} I, nuclear spin <i>I</i> = {meta['I']}): {len(L)} levels and "
                 f"{len(bound)} lines below 2 µm, each with its vacuum wavelength, frequency and, for {n_d} of them, the reduced dipole matrix "
                 f"element. Level energies come from the NIST Atomic Spectra Database; transition rates are {prov}.{ion}")
+    med = MEDICAL.get(key)
+    medical = (f'<p class="lead medical"><b>Use in nuclear medicine.</b> Enriched {iso} is the target material for {med["product"]}, used for '
+               f'{med["use"]}: {med["route"]}. Source: <a href="{med["url"]}">{med["src"]}</a>.</p>\n') if med else ""
     if n_inf:
         lead += (f" {n_inf} further line{'s' if n_inf > 1 else ''} lead{'' if n_inf > 1 else 's'} from the ground level to a long-lived level "
                  "(the NIST level list has no lower level that an electric-dipole decay could reach). The NIST line list does not carry "
@@ -322,6 +328,7 @@ def atom_page(key, pages):
 <div class="wrap">
 <h1>{name} energy level diagram</h1>
 {isotope_switch(pages, slug)}<p class="lead">{lead}</p>
+{medical}
 <p class="hint">Hover a line or a level to isolate it, click to keep it selected. Scroll to zoom, drag to move.</p>
 </div>
 <div id="stage">
@@ -409,7 +416,7 @@ def atom_page(key, pages):
         parts.append(f'<p class="note">{html.escape(str(meta["notes"])[:1500])}</p>')
 
     others = "".join(f'<li><a class="card" href="../{p["slug"]}/"><div><strong>{pname(p)}</strong>'
-                     f'<span>{p["levels"]} levels, {p["lines"]} lines</span></div></a></li>' for p in pages if p["slug"] != slug and p["A"])
+                     f'<span>{p["levels"]} levels, {p["lines"]} lines</span></div></a></li>' for p in pages if p["slug"] != slug and p["A"] and not p["beside"])
     parts.append(f'<h2>Atoms with measured data</h2><ul class="grid">{others}</ul>'
                  '<p><a href="../">All elements: periodic table</a></p>')
     parts.append(f'<footer>Data: {"the cited literature" if lit_levels else "NIST Atomic Spectra Database and the cited measurements"}. Data of this page last changed {changed_on(f"data/{key}/atom.json")}. '
@@ -535,7 +542,13 @@ def landing(pages, facts=()):
     cards = "".join(
         f'<li><a class="card" href="{p["slug"]}/"><img src="{p["slug"]}/{image_name(p["slug"])}" loading="lazy" width="{png_size(os.path.join(DOCS, p["slug"], image_name(p["slug"])))[0]}" height="{png_size(os.path.join(DOCS, p["slug"], image_name(p["slug"])))[1]}" '
         f'alt="{pname(p)} energy level diagram"><div><strong>{pname(p)} (<sup>{p["A"]}</sup>{p["symbol"]})</strong>'
-        f'<span>{p["levels"]} levels, {p["lines"]} transitions below 2 µm</span></div></a></li>' for p in pages if p["A"])
+        f'<span>{p["levels"]} levels, {p["lines"]} transitions below 2 µm</span></div></a></li>' for p in pages if p["A"] and not p["beside"])
+    by_key = {p["key"]: p for p in pages}
+    med_items = lambda role: "".join(  # therapy first (an isotope serving both is listed where its role starts)
+        f'<li><a href="{by_key[k]["slug"]}/">{pname(by_key[k])} (<sup>{by_key[k]["A"]}</sup>{by_key[k]["symbol"]})</a> → {m["product"]}, '
+        f'used for {m["use"]}. <a href="{m["url"]}">IAEA source</a></li>'
+        for k, m in sorted(MEDICAL.items(), key=lambda km: (by_key[km[0]]["Z"], by_key[km[0]]["A"]) if km[0] in by_key else (0, 0))
+        if k in by_key and m["role"].startswith(role))
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": SITE, "url": BASE + "/", "description": desc,
           "hasPart": [{"@type": "Dataset", "name": f"{pname(p)} energy levels and transitions",
                        "url": f"{BASE}/{p['slug']}/"} for p in pages]}
@@ -576,6 +589,14 @@ reduced dipole matrix element, and pointing at a line isolates it and shows freq
 Beyond the NIST level energies these include measured lifetimes, transition rates, hyperfine constants and isotope shifts, each
 with its citation; calculated values are tagged as such.</p>
 <ul class="grid">{cards}</ul>
+<h2>Isotopes used to make medical radionuclides</h2>
+<p>Enriched stable isotopes that are the target material of a radionuclide in clinical use, as named in the production manuals of
+the International Atomic Energy Agency (IAEA). Each has its own page; the level energies are those of the element (NIST, natural
+isotope mixture), with the isotope shifts and hyperfine constants of that isotope where they have been measured.</p>
+<h3>Therapy</h3>
+<ul class="medlist">{med_items("therapy")}</ul>
+<h3>Diagnosis</h3>
+<ul class="medlist">{med_items("diagnosis")}</ul>
 <h2>What each page contains</h2>
 <p>A zoomable diagram (also as PDF and SVG), a table of the key or strongest transitions, the transition list with wavelengths in
 vacuum and air, frequencies, dipole matrix elements and Einstein A coefficients, and the level energies. Level energies and most
@@ -619,6 +640,7 @@ def main():
         with open(p) as f:
             atom = json.load(f)
         pages.append(dict(key=key, slug=cfg["slug"], element=cfg["element"], symbol=cfg["symbol"], A=cfg["A"], Z=cfg["Z"], I=atom["meta"].get("I"),
+                          beside=bool(cfg.get("beside_element")),
                           levels=len(atom["levels"]), lines=sum(1 for t in atom["transitions"] if t["kind"] != "rydberg"),
                           has_lit=atom["meta"].get("has_lit")))
     pages.sort(key=lambda p: (p["Z"], p["A"] or 0))
@@ -627,7 +649,7 @@ def main():
     facts = fact_pages(pages)
     landing(pages, facts)
     # /<element>/ of an element that only has isotope pages forwards to its main isotope
-    for sym in {p["symbol"] for p in pages if p["A"]}:
+    for sym in {p["symbol"] for p in pages if p["A"]} - {p["symbol"] for p in pages if not p["A"]}:
         ps = [p for p in pages if p["symbol"] == sym]
         main = next((p for p in ps if p["A"] == PRIMARY.get(sym)), ps[0])
         os.makedirs(os.path.join(DOCS, main["element"].lower()), exist_ok=True)
